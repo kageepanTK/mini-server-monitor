@@ -6,6 +6,7 @@
 __pycache__/
 *.py[cod]
 *.pyo
+*.pyc
 
 # Virtual environment
 venv/
@@ -20,3 +21,15 @@ venv/
 
 # Logs
 *.log
+
+.git/
+
+logs/
+
+# Node.js
+node_modules/
+dist/
+
+# Testing
+.pytest_cache/
+.coverage

@@ -1,6 +1,8 @@
 
 from fastapi import FastAPI
 from app.api.routes.metrics import router as metrics_router
+from app.api.routes.alerts import router as alerts_router
+
 
 app = FastAPI(
     title="Mini Server Monitoring API",
@@ -8,6 +10,7 @@ app = FastAPI(
 )
 
 app.include_router(metrics_router)
+app.include_router(alerts_router)
 
 
 @app.get("/")
@@ -22,3 +25,5 @@ def health_check():
     return {
         "status": "healthy"
     }
+
+

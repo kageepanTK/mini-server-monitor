@@ -1,7 +1,7 @@
 
-from datetime import datetime
+from datetime import datetime, timezone
 
-from sqlalchemy import Integer, Float, DateTime
+from sqlalchemy import Integer, Float, DateTime, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database.connection import Base
@@ -14,6 +14,16 @@ class ServerMetric(Base):
         Integer,
         primary_key=True,
         index=True
+    )
+
+    server_id: Mapped[str | None] = mapped_column(
+        String(100),
+        nullable=True
+    )
+
+    hostname: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True
     )
 
     cpu_usage: Mapped[float] = mapped_column(
@@ -33,5 +43,5 @@ class ServerMetric(Base):
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
-        default=datetime.utcnow
+        default=lambda: datetime.now(timezone.utc)
     )
