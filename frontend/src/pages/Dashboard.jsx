@@ -7,8 +7,20 @@ import {
 
 import MetricCard from "../components/dashboard/MetricCard";
 import ServerTable from "../components/servers/ServerTable";
+import UsageChart from "../components/dashboard/UsageChart";
 
 export default function Dashboard() {
+
+     const usageData = [
+  { time: "10:00", cpu: 35, memory: 42, disk: 30 },
+  { time: "10:05", cpu: 40, memory: 45, disk: 32 },
+  { time: "10:10", cpu: 55, memory: 48, disk: 35 },
+  { time: "10:15", cpu: 48, memory: 50, disk: 36 },
+  { time: "10:20", cpu: 65, memory: 54, disk: 38 },
+  { time: "10:25", cpu: 58, memory: 56, disk: 40 },
+  { time: "10:30", cpu: 72, memory: 60, disk: 42 },
+];
+
   return (
     <div className="space-y-8">
 
@@ -63,7 +75,36 @@ export default function Dashboard() {
       </div>
 
       <ServerTable />
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+
+  <UsageChart
+    title="CPU Usage"
+    data={usageData}
+    dataKey="cpu"
+    color="#3b82f6"
+  />
+
+  <UsageChart
+    title="Memory Usage"
+    data={usageData}
+    dataKey="memory"
+    color="#a78bfa"
+  />
+
+  <UsageChart
+    title="Disk Usage"
+    data={usageData}
+    dataKey="disk"
+    color="#22c55e"
+  />
+
+</div>
 
     </div>
+    
+
   );
+
+ 
+
 }
