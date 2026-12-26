@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 
 import MetricCard from "../components/dashboard/MetricCard";
+import ServerTable from "../components/servers/ServerTable";
 
 export default function Dashboard() {
   return (
@@ -60,6 +61,8 @@ export default function Dashboard() {
         />
 
       </div>
+
+      <ServerTable />
 
     </div>
   );
