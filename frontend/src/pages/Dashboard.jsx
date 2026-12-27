@@ -8,6 +8,7 @@ import {
 import MetricCard from "../components/dashboard/MetricCard";
 import ServerTable from "../components/servers/ServerTable";
 import UsageChart from "../components/dashboard/UsageChart";
+import AlertsPanel from "../components/alerts/AlertsPanel";
 
 export default function Dashboard() {
 
@@ -97,6 +98,8 @@ export default function Dashboard() {
     dataKey="disk"
     color="#22c55e"
   />
+
+  <AlertsPanel />
 
 </div>
 
