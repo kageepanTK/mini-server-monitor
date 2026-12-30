@@ -46,6 +46,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+
+      - name: Create database tables
+        env:
+          DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/server_monitor_db
+        run: |
+          python create_tables.py
+
       - name: Run backend tests
         env:
           DATABASE_URL: postgresql+psycopg://postgres:postgres@localhost:5432/server_monitor_db
@@ -79,3 +86,5 @@ jobs:
 
       - name: Build frontend
         run: npm run build
+
+
