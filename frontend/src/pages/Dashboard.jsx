@@ -79,7 +79,7 @@ export default function Dashboard() {
         getLatestMetrics(),
         getAggregatedMetricHistory(selectedHours),
         getActiveAlerts(),
-        getAlerts({ limit: 10 }),
+        getAlerts({ limit: 5 }),
       ]);
 
       setMetrics(latestMetricsResponse);
@@ -198,72 +198,103 @@ export default function Dashboard() {
 
       </div>
 
-      <ServerTable servers={metrics} />
+      <div className="space-y-3">
+  <div className="flex items-center justify-between">
+    <h2 className="text-lg font-semibold text-white">
+      Server Overview
+    </h2>
+
+    <button
+      onClick={() => window.location.href = "/servers"}
+      className="text-sm text-blue-400 hover:text-blue-300"
+    >
+      View All Servers →
+    </button>
+  </div>
+
+  <ServerTable servers={metrics.slice(0, 5)} />
+  </div>
 
       <div className="space-y-5">
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-semibold text-white">
-              Historical Performance
-            </h2>
+  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div>
+      <h2 className="text-lg font-semibold text-white">
+        Historical Performance
+      </h2>
 
-            <p className="text-sm text-slate-400 mt-1">
-              Resource usage over the selected period
-            </p>
-          </div>
+      <p className="text-sm text-slate-400 mt-1">
+        Resource usage over the selected period
+      </p>
+    </div>
 
-          <div className="flex flex-wrap gap-2">
-            {TIME_RANGES.map((range) => (
-              <button
-                key={range.hours}
-                onClick={() => setSelectedHours(range.hours)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
-                  selectedHours === range.hours
-                    ? "bg-blue-600 text-white"
-                    : "bg-slate-800 text-slate-400 hover:text-white"
-                }`}
-              >
-                {range.label}
-              </button>
-            ))}
-          </div>
-        </div>
+    <div className="flex flex-wrap gap-2">
+      {TIME_RANGES.map((range) => (
+        <button
+          key={range.hours}
+          onClick={() => setSelectedHours(range.hours)}
+          className={`px-4 py-2 rounded-lg text-sm font-medium transition ${
+            selectedHours === range.hours
+              ? "bg-blue-600 text-white"
+              : "bg-slate-800 text-slate-400 hover:text-white"
+          }`}
+        >
+          {range.label}
+        </button>
+      ))}
+    </div>
+  </div>
 
-        {chartData.length === 0 ? (
-          <div className="bg-[#111827] border border-slate-800 rounded-xl p-8 text-center text-slate-400">
-            No historical metrics available for this period.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+  {chartData.length === 0 ? (
+    <div className="bg-[#111827] border border-slate-800 rounded-xl p-8 text-center text-slate-400">
+      No historical metrics available for this period.
+    </div>
+  ) : (
+    <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
 
-            <UsageChart
-              title="CPU Usage"
-              data={chartData}
-              dataKey="cpu"
-              color="#3b82f6"
-            />
+      <UsageChart
+        title="CPU Usage"
+        data={chartData}
+        dataKey="cpu"
+        color="#3b82f6"
+      />
 
-            <UsageChart
-              title="Memory Usage"
-              data={chartData}
-              dataKey="memory"
-              color="#a78bfa"
-            />
+      <UsageChart
+        title="Memory Usage"
+        data={chartData}
+        dataKey="memory"
+        color="#a78bfa"
+      />
 
-            <UsageChart
-              title="Disk Usage"
-              data={chartData}
-              dataKey="disk"
-              color="#22c55e"
-            />
+      <UsageChart
+        title="Disk Usage"
+        data={chartData}
+        dataKey="disk"
+        color="#22c55e"
+      />
 
-            <AlertsPanel alerts={recentAlerts} />
+    </div>
+  )}
 
-          </div>
-        )}
+  {/* Recent Alerts */}
+  <div className="space-y-3">
+    <div className="flex items-center justify-between">
+      <h2 className="text-lg font-semibold text-white">
+        Recent Alerts
+      </h2>
 
-      </div>
+      <button
+        onClick={() => window.location.href = "/alerts"}
+        className="text-sm text-blue-400 hover:text-blue-300"
+      >
+        View All Alerts →
+      </button>
+    </div>
+
+    <AlertsPanel alerts={recentAlerts} />
+  </div>
+
+</div>
     </div>
   );
 }

@@ -36,6 +36,9 @@ export default function Servers() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const PAGE_SIZE = 10;
+  const [currentPage, setCurrentPage] = useState(1);
+
   const fetchServers = useCallback(async () => {
     try {
       setError("");
@@ -96,6 +99,30 @@ export default function Servers() {
       return matchesSearch && matchesStatus;
     });
   }, [servers, search, statusFilter]);
+
+  // Reset pagination when search or status filter changes
+useEffect(() => {
+  setCurrentPage(1);
+}, [search, statusFilter]);
+
+const totalPages = Math.max(
+  1,
+  Math.ceil(filteredServers.length / PAGE_SIZE)
+);
+
+// Keep current page valid when server data changes
+useEffect(() => {
+  setCurrentPage((page) => Math.min(page, totalPages));
+}, [totalPages]);
+
+const paginatedServers = useMemo(() => {
+  const startIndex = (currentPage - 1) * PAGE_SIZE;
+
+  return filteredServers.slice(
+    startIndex,
+    startIndex + PAGE_SIZE
+  );
+}, [filteredServers, currentPage]);
 
   return (
     <div className="space-y-8">
@@ -208,7 +235,49 @@ export default function Servers() {
           Loading server information...
         </div>
       ) : (
-        <ServerTable servers={filteredServers} />
+        <ServerTable servers={paginatedServers} />
+      )}
+            {/* Pagination */}
+      {!loading && filteredServers.length > 0 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-5 py-4 bg-[#111827] border border-slate-800 rounded-xl">
+
+          <p className="text-sm text-slate-400">
+            Showing {(currentPage - 1) * PAGE_SIZE + 1}
+            {" "}to{" "}
+            {Math.min(currentPage * PAGE_SIZE, filteredServers.length)}
+            {" "}of {filteredServers.length} servers
+          </p>
+
+          <div className="flex items-center gap-3">
+
+            <button
+              onClick={() =>
+                setCurrentPage((page) => Math.max(1, page - 1))
+              }
+              disabled={currentPage === 1}
+              className="px-4 py-2 rounded-lg text-sm text-white bg-slate-700 hover:bg-slate-600 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Previous
+            </button>
+
+            <span className="text-sm text-slate-300">
+              Page {currentPage} of {totalPages}
+            </span>
+
+            <button
+              onClick={() =>
+                setCurrentPage((page) =>
+                  Math.min(totalPages, page + 1)
+                )
+              }
+              disabled={currentPage === totalPages}
+              className="px-4 py-2 rounded-lg text-sm text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              Next
+            </button>
+
+          </div>
+        </div>
       )}
 
       {!loading && !error && filteredServers.length === 0 && (
