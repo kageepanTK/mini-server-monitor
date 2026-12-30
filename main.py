@@ -1,9 +1,9 @@
-
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
 from app.api.routes.metrics import router as metrics_router
 from app.api.routes.alerts import router as alerts_router
 from app.api.routes.auth import router as auth_router
-from fastapi.middleware.cors import CORSMiddleware
 
 
 app = FastAPI(
@@ -11,11 +11,12 @@ app = FastAPI(
     version="1.0.0"
 )
 
-app = FastAPI()
-
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=[
+        "http://localhost:5173",
+        "https://serverwatch-frontend.vercel.app"
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -27,16 +28,5 @@ app.include_router(alerts_router)
 
 
 @app.get("/")
-def home():
-    return {
-        "message": "Server Monitoring API is running"
-    }
-
-
-@app.get("/health")
-def health_check():
-    return {
-        "status": "healthy"
-    }
-
-
+def root():
+    return {"message": "Mini Server Monitoring API is running"}
