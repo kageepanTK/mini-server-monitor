@@ -11,6 +11,8 @@ from app.database.connection import Base
 from app.database.dependencies import get_db
 from app.models.metric import ServerMetric
 from sqlalchemy.orm import Session
+from app.core.dependencies import get_current_admin
+from app.models.admin import Admin
 import os
 
 TEST_API_KEY = "test-secret-key"
@@ -172,8 +174,9 @@ def test_create_metric_rolls_back_when_commit_fails(client):
 
 
 
+
 def test_create_and_retrieve_metric(client):
-    # 1. Send a metric to the API.
+    # 1. Create a metric using collector API-key authentication.
     payload = {
         "server_id": "integration-test-server",
         "hostname": "test-machine",
@@ -188,7 +191,6 @@ def test_create_and_retrieve_metric(client):
         headers={"X-API-Key": TEST_API_KEY}
     )
 
-    # 2. Verify that the metric was created.
     assert create_response.status_code == 201
 
     created_metric = create_response.json()
@@ -196,16 +198,31 @@ def test_create_and_retrieve_metric(client):
     assert created_metric["server_id"] == "integration-test-server"
     assert created_metric["cpu_usage"] == 65.5
 
-    # 3. Retrieve the saved metric from the API.
-    get_response = client.get(
-        "/api/v1/metrics?server_id=integration-test-server"
-    )
+    # 2. Override admin authentication for this test.
+    # This simulates an authenticated admin without needing a real JWT.
+    def override_current_admin():
+        return Admin(
+            id=1,
+            email="testadmin@example.com",
+            hashed_password="test-hash",
+            is_active=True
+        )
+
+    app.dependency_overrides[get_current_admin] = override_current_admin
+
+    try:
+        # 3. Retrieve the saved metric as an authenticated admin.
+        get_response = client.get(
+            "/api/v1/metrics?server_id=integration-test-server"
+        )
+    finally:
+        app.dependency_overrides.pop(get_current_admin, None)
 
     assert get_response.status_code == 200
 
     retrieved_data = get_response.json()
 
-    # 4. Verify that the saved record can be retrieved.
+    # 4. Verify the retrieved record.
     assert retrieved_data["total_records"] == 1
     assert len(retrieved_data["data"]) == 1
 

@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import DashboardLayout from "./components/layout/DashboardLayout";
 import Dashboard from "./pages/Dashboard";
+import Servers from "./pages/Servers";
 import Login from "./pages/Login";
 
 import { AuthProvider } from "./context/AuthContext";
@@ -17,6 +18,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<DashboardLayout />}>
               <Route path="/" element={<Dashboard />} />
+              <Route path="/servers" element={<Servers />} />
             </Route>
           </Route>
         </Routes>
