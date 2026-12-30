@@ -1,3 +1,4 @@
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
@@ -7,8 +8,8 @@ from app.services.alert_query_service import (
     get_alerts,
     get_alert_by_id
 )
-from app.core.security import verify_api_key
-
+from app.core.dependencies import get_current_admin
+from app.models.admin import Admin
 
 router = APIRouter(
     prefix="/api/v1/alerts",
@@ -23,7 +24,7 @@ def read_alerts(
     status: str | None = Query(default=None),
     server_id: str | None = Query(default=None),
     db: Session = Depends(get_db),
-    authenticated: bool = Depends(verify_api_key)
+    current_admin: Admin = Depends(get_current_admin)
 ):
     if status is not None and status.upper() not in {
         "ACTIVE",
@@ -53,7 +54,7 @@ def read_alerts(
 @router.get("/active", response_model=list[AlertResponse])
 def read_active_alerts(
     db: Session = Depends(get_db),
-    authenticated: bool = Depends(verify_api_key)
+    current_admin: Admin = Depends(get_current_admin)
 ):
     _, alerts = get_alerts(
         db=db,
@@ -69,7 +70,7 @@ def read_active_alerts(
 def read_alert(
     alert_id: int,
     db: Session = Depends(get_db),
-    authenticated: bool = Depends(verify_api_key)
+    current_admin: Admin = Depends(get_current_admin)
 ):
     alert = get_alert_by_id(db, alert_id)
 

@@ -27,3 +27,7 @@ class MetricResponse(BaseModel):
     disk_usage: float
 
     created_at: datetime
+
+class ServerStatusResponse(MetricResponse):
+    status: str
+    last_seen_seconds: int
