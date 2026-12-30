@@ -17,7 +17,12 @@ RUN addgroup --system appgroup && \
     adduser --system --ingroup appgroup appuser
 
 # Copy application files
+# Copy application files
 COPY --chown=appuser:appgroup . .
+
+# Create writable log directory
+RUN mkdir -p /app/logs && \
+    chown appuser:appgroup /app/logs
 
 # Switch to non-root user
 USER appuser
